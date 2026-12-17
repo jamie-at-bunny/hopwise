@@ -1,0 +1,51 @@
+{
+  // bunny.net Magic Containers config, read by the bunny CLI:
+  //
+  //   bunny apps deploy        # build ./Dockerfile, push, create and deploy the app
+  //   bunny apps env push      # upload the variables from your .env (see README)
+  //   bunny apps show          # status, regions and endpoints
+  //
+  // After the first deploy, GitHub Actions (.github/workflows/deploy.yml)
+  // rolls out new images on every push to main.
+  //
+  // The first deploy writes `app.id` into this file. Keep it out of commits
+  // if you publish this repository, so a fork's first deploy creates its own
+  // app instead of targeting yours.
+  "version": "2026-05-11",
+  "app": {
+    "name": "hopwise",
+    // Region codes: `bunny apps regions list`.
+    "regions": ["DE"],
+    "containers": {
+      "app": {
+        "dockerfile": "Dockerfile",
+        "endpoints": [
+          {
+            // A CDN endpoint is a pull zone in front of the container. Add
+            // your SITE_DOMAIN to that pull zone as a hostname (README:
+            // "Deploying on bunny.net").
+            "type": "cdn",
+            "ssl": true,
+            "ports": [{ "public": 443, "container": 3000 }]
+          }
+        ],
+        // Readiness: /api/health answers 200 once the database responds.
+        "probes": {
+          "readiness": {
+            "type": "http",
+            "path": "/api/health",
+            "port": 3000,
+            "initialDelaySeconds": 5,
+            "periodSeconds": 10,
+            "failureThreshold": 3
+          }
+        }
+        // No `env` block on purpose: BETTER_AUTH_SECRET, database tokens and
+        // Stripe/Bunny keys do not belong in git. Push them with
+        // `bunny apps env push` or set them in the dashboard; the CLI only
+        // sends variables declared here, so leaving the block out keeps them.
+      }
+    }
+  },
+  "$schema": "./node_modules/@bunny.net/config/generated/schema.json"
+}

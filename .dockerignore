@@ -1,0 +1,21 @@
+# Only what the build needs goes into the image build context.
+.git
+.github
+node_modules
+.output
+.nitro
+.tanstack
+.vinxi
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.db-journal
+coverage
+design
+docs
+tests
+*.log
+.DS_Store
+README.md

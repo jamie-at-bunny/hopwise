@@ -1,0 +1,78 @@
+name: Publish image and deploy
+
+# On every push to main:
+#   1. Builds the image and pushes it to GitHub Container Registry as
+#      ghcr.io/<owner>/<repo>:latest and :<sha>. The Deploy button in the
+#      README deploys :latest, so make the GHCR package public (package
+#      settings > Change visibility).
+#   2. If BUNNY_APP_ID is set, rolls that Magic Containers app over to the new
+#      image. Set, once the app exists:
+#        repository variables  BUNNY_APP_ID, BUNNY_CONTAINER_NAME (e.g. "app")
+#        repository secret     BUNNYNET_API_KEY (account API key, not a sub-user key)
+#      Without BUNNY_APP_ID the deploy job is skipped (not failed), so a fork
+#      only publishes its own image.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# One run at a time; a newer push waits for the one in flight.
+concurrency:
+  group: publish-main
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Build and push image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # GHCR image names must be lowercase; github.repository can contain caps.
+      - name: Compute image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ github.sha }}
+            ${{ steps.image.outputs.name }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to Magic Containers
+    needs: image
+    if: ${{ vars.BUNNY_APP_ID != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # BunnyWay/actions publishes no release tags, so it is pinned to a commit.
+      - name: Update container image on Magic Containers
+        uses: BunnyWay/actions/container-update-image@931a74b9c45ea9f9f01435fbbf1649830e67d3b3
+        with:
+          app_id: ${{ vars.BUNNY_APP_ID }}
+          api_key: ${{ secrets.BUNNYNET_API_KEY }}
+          container: ${{ vars.BUNNY_CONTAINER_NAME }}
+          image_tag: ${{ github.sha }}

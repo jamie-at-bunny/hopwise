@@ -1,0 +1,321 @@
+@import "tailwindcss" source('../');
+@import "tw-animate-css";
+
+/*
+ * Hopwise design tokens, named the way shadcn/ui expects (components.json),
+ * so components added with `shadcn add` pick up the Hopwise look as they are.
+ *
+ * shadcn names: background, foreground, card, popover, primary (= brand),
+ * secondary and muted (= surface), muted-foreground (secondary text),
+ * accent (pale tint, hover and selected backgrounds), accent-foreground,
+ * destructive (= danger), border (= line), input (= line-strong), ring (= brand).
+ *
+ * Hopwise extras: text-ink, text-ink-soft, text-subtle, bg-surface,
+ * bg-surface-raised, border-line-soft, border-line-strong, accent-strong
+ * (ink on the storefront, navy in the admin: links and active states),
+ * success / warning / danger with their -tint backgrounds.
+ *
+ * `brand` utilities (bg-brand, text-brand, border-brand, bg-brand-hover,
+ * text-brand-contrast) follow the --brand CSS variable: ink by default, the
+ * school's brand colour inside the storefront (BrandScope). `primary` is the
+ * same colour, so the default Button works on both.
+ *
+ * Fonts: font-sans (Inter, body) and font-display (Space Grotesk, headings
+ * and numbers). The admin uses Inter throughout, like the bunny.net dashboard, see
+ * `.app-theme` at the end of this file. Radii: rounded-sm 8px, rounded-md 10px, rounded-lg 14px,
+ * rounded-cta 12px (large buttons), rounded-xl 18px (big cards).
+ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #16181d;
+  --color-ink-soft: #4a4e55;
+  --color-ink-body: #2e3137;
+  --color-muted-foreground: #5b5f66;
+  --color-subtle: #9a9a93;
+  --color-separator: #b5b5ae;
+  --color-avatar: #45484e;
+  --color-surface: #f6f6f3;
+  --color-surface-raised: #fafaf8;
+  --color-line: #e4e4df;
+  --color-line-soft: #efefea;
+  --color-line-strong: #d6d6d0;
+  --color-header-line: #ecece7;
+  --color-night: #16181d;
+  --color-night-soft: #d4d6da;
+
+  --color-accent-strong: #16181d;
+  --color-accent-foreground: #000000;
+  --color-accent: #f1f1ee;
+
+  --color-success: #1f7a4d;
+  --color-success-strong: #14532d;
+  --color-success-tint: #e6f4ec;
+  --color-warning: #8a5a00;
+  --color-warning-strong: #6b4600;
+  --color-warning-tint: #fdf3dc;
+  --color-warning-soft: #fdf8ec;
+  --color-warning-line: #f1e4c4;
+  --color-danger: #a1261a;
+  --color-danger-tint: #fbe9e7;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-cta: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 20px;
+
+  --container-shell: 1200px;
+  --container-site: 1180px;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-contrast: var(--brand-contrast);
+  --color-brand-tint: var(--brand-tint);
+
+  /* shadcn/ui names for the tokens above. */
+  --color-background: #ffffff;
+  --color-foreground: var(--color-ink);
+  --color-card: #ffffff;
+  --color-card-foreground: var(--color-ink);
+  --color-popover: #ffffff;
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--brand);
+  --color-primary-foreground: var(--brand-contrast);
+  --color-secondary: var(--color-surface);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-surface);
+  --color-destructive: var(--color-danger);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line-strong);
+  --color-ring: var(--brand);
+  /* Full-height layouts: min-h-page / h-page-dvh. */
+  --spacing-page: 100vh;
+  --spacing-page-dvh: 100dvh;
+}
+
+:root {
+  --brand: #16181d;
+  --brand-hover: #000000;
+  --brand-contrast: #ffffff;
+  --brand-tint: #f1f1ee;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  a {
+    color: var(--color-accent-strong);
+  }
+
+  a:hover {
+    color: var(--color-accent-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Lesson notes: the rich text under a lesson's video. Shared by the
+ * builder's editor and the storefront renderer, so what a creator writes
+ * looks the same to students. Links follow the brand colour.
+ */
+@layer components {
+  .lesson-prose {
+    color: var(--color-ink-soft);
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .lesson-prose > * {
+    margin: 0;
+  }
+
+  .lesson-prose > * + * {
+    margin-top: 0.9em;
+  }
+
+  .lesson-prose h2,
+  .lesson-prose h3 {
+    color: var(--color-ink);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .lesson-prose h2 {
+    font-size: 22px;
+  }
+
+  .lesson-prose h3 {
+    font-size: 18px;
+  }
+
+  .lesson-prose > h2:not(:first-child),
+  .lesson-prose > h3:not(:first-child) {
+    margin-top: 1.6em;
+  }
+
+  .lesson-prose ul,
+  .lesson-prose ol {
+    padding-left: 1.4em;
+  }
+
+  .lesson-prose ul {
+    list-style: disc;
+  }
+
+  .lesson-prose ol {
+    list-style: decimal;
+  }
+
+  .lesson-prose li > * {
+    margin: 0;
+  }
+
+  .lesson-prose li + li,
+  .lesson-prose li > * + * {
+    margin-top: 0.35em;
+  }
+
+  .lesson-prose blockquote {
+    border-left: 3px solid var(--color-line-strong);
+    padding-left: 1em;
+    color: var(--color-muted-foreground);
+  }
+
+  .lesson-prose blockquote > * {
+    margin: 0;
+  }
+
+  .lesson-prose blockquote > * + * {
+    margin-top: 0.6em;
+  }
+
+  .lesson-prose a {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .lesson-prose a:hover {
+    color: var(--brand-hover);
+  }
+
+  .lesson-prose code {
+    border-radius: 6px;
+    background: var(--color-surface);
+    padding: 0.12em 0.36em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    color: var(--color-ink);
+  }
+
+  .lesson-prose pre {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    background: var(--color-night);
+    padding: 14px 16px;
+    line-height: 1.55;
+  }
+
+  .lesson-prose pre code {
+    background: transparent;
+    padding: 0;
+    font-size: 14px;
+    color: #f2f2ee;
+    overflow-wrap: normal;
+    white-space: pre;
+  }
+
+  .lesson-prose hr {
+    border: 0;
+    border-top: 1px solid var(--color-line);
+    margin-block: 1.6em;
+  }
+
+  /* The editor surface in the course builder. */
+  .lesson-prose.ProseMirror {
+    min-height: 220px;
+    padding: 14px 16px;
+    outline: none;
+    white-space: pre-wrap;
+  }
+}
+
+/*
+ * The educator's dashboard and course builder (`app-theme`) use Inter where
+ * the tokens say font-display, like the bunny.net dashboard. The storefront
+ * keeps Space Grotesk and the school's own brand colour.
+ *
+ * These rules are outside any layer on purpose, so they win over the weight
+ * and tracking utilities on a heading.
+ */
+.app-theme {
+  --font-display: var(--font-sans);
+}
+
+/*
+ * The admin borrows the bunny.net dashboard's navy for buttons and links, and
+ * its orange for the logo mark and the active tab, with a pale blue page
+ * background and cooler borders to match. Set on the root so dialogs,
+ * which render outside `.app-theme`, pick it up too.
+ */
+html:has(.app-theme) {
+  --color-accent-strong: #183d6d;
+  --color-accent-foreground: #051e38;
+  --color-accent: #eaf6ff;
+  --color-surface: #f3f7fb;
+  --color-surface-raised: #f8fafd;
+  --color-line: #e0e6ee;
+  --color-line-soft: #ebf0f5;
+  --color-line-strong: #d0d8e2;
+  --color-subtle: #939aa5;
+  --color-separator: #b0b7c1;
+  --brand: #183d6d;
+  --brand-hover: #051e38;
+  --brand-tint: #eaf6ff;
+}
+
+.app-theme h1 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}

@@ -1,0 +1,22 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+.nitro
+.tanstack
+.output
+.vinxi
+__unconfig*
+
+# local databases
+local*.db
+local*.db-*
+*.db-journal
+test-*.db*
+
+# bunny CLI per-user state
+.bunny/
