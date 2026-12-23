@@ -6,8 +6,14 @@ import { parseMoneyInput } from '#/lib/money'
 describe('hosts + ids', () => {
   it('only allows local redirects', () => {
     expect(safeRedirectPath('/library')).toBe('/library')
+    expect(safeRedirectPath('/learn/a/b?x=1#y')).toBe('/learn/a/b?x=1#y')
     expect(safeRedirectPath('//evil.com')).toBe('/')
     expect(safeRedirectPath('https://evil.com')).toBe('/')
+    expect(safeRedirectPath('/\\evil.com')).toBe('/')
+    expect(safeRedirectPath('/.//evil.com')).toBe('/')
+    expect(safeRedirectPath('/\tfoo')).toBe('/')
+    expect(safeRedirectPath('/foo\\bar')).toBe('/')
+    expect(safeRedirectPath('not-a-path')).toBe('/')
   })
 })
 

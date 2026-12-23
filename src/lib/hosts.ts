@@ -28,7 +28,18 @@ export function isLocalhostHost(host: string): boolean {
 /** Only same-site relative paths are allowed as post-sign-in redirects. */
 export function safeRedirectPath(value: unknown, fallback = '/'): string {
   if (typeof value !== 'string') return fallback
-  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) {
+  // Must be a plain absolute path. Reject protocol-relative (`//`,`/\`),
+  // backslashes, a leading `/.` (e.g. `/.//host`) and any control character,
+  // so the result can only resolve to a path on this origin.
+  if (
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.startsWith('/\\') ||
+    value.startsWith('/.') ||
+    value.includes('\\') ||
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting control characters (incl. tab/newline) is the point
+    /[\u0000-\u001f\u007f]/.test(value)
+  ) {
     return fallback
   }
   return value
