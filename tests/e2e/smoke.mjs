@@ -481,6 +481,18 @@ await scenario('F. cache headers, CDN-Host and magic links', async () => {
       res.headers.get('cache-control') === 'private, no-store',
       `${path} cache-control ${res.headers.get('cache-control')}`,
     )
+    check(
+      res.headers.get('x-frame-options') === 'DENY',
+      `${path} x-frame-options ${res.headers.get('x-frame-options')}`,
+    )
+    check(
+      res.headers.get('x-content-type-options') === 'nosniff',
+      `${path} x-content-type-options ${res.headers.get('x-content-type-options')}`,
+    )
+    check(
+      /frame-ancestors 'none'/.test(res.headers.get('content-security-policy') ?? ''),
+      `${path} CSP ${res.headers.get('content-security-policy')}`,
+    )
   }
   for (const path of ['/api/health', '/admin']) {
     const res = await siteFetch(path)

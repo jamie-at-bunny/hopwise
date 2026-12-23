@@ -84,15 +84,51 @@ export function normalizeRequest(request: Request): Request {
 const ASSET_PATH =
   /^\/(?:assets|_build|@|node_modules|src)\/|\.(?:js|mjs|css|map|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|txt|json)$/i
 
-function withNoStore(response: Response, pathname: string): Response {
-  if (response.headers.has('cache-control') || ASSET_PATH.test(pathname)) return response
+/**
+ * Response headers set on every page, API and server-function response (not
+ * static assets). The site runs its own bundled scripts and inline styles,
+ * so `script-src`/`style-src` keep `'unsafe-inline'`; the value is in
+ * `frame-ancestors 'none'` (the dashboard and storefront cannot be framed),
+ * `object-src 'none'` and `base-uri 'self'`. Images come from Bunny pull
+ * zones whose hostnames are configurable, so `img-src` allows any https
+ * host; the only third-party frame is the Bunny Stream player.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "img-src 'self' https: data:",
+  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "script-src 'self' 'unsafe-inline'",
+  'frame-src https://player.mediadelivery.net',
+  "connect-src 'self'",
+  "form-action 'self'",
+].join('; ')
+
+const SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
+  ['content-security-policy', CONTENT_SECURITY_POLICY],
+  ['x-frame-options', 'DENY'],
+  ['x-content-type-options', 'nosniff'],
+  ['referrer-policy', 'strict-origin-when-cross-origin'],
+  ['strict-transport-security', 'max-age=63072000; includeSubDomains'],
+]
+
+function harden(response: Response, pathname: string): Response {
+  if (ASSET_PATH.test(pathname)) return response
+  const needsNoStore = !response.headers.has('cache-control')
+  const apply = (headers: Headers) => {
+    for (const [name, value] of SECURITY_HEADERS) if (!headers.has(name)) headers.set(name, value)
+    if (needsNoStore) headers.set('cache-control', 'private, no-store')
+  }
   try {
-    response.headers.set('cache-control', 'private, no-store')
+    apply(response.headers)
     return response
   } catch {
     // Immutable headers (e.g. Response.redirect): copy into a new Response.
     const copy = new Response(response.body, response)
-    copy.headers.set('cache-control', 'private, no-store')
+    apply(copy.headers)
     return copy
   }
 }
@@ -109,6 +145,6 @@ export default createServerEntry({
     }
     const normalized = normalizeRequest(request)
     const response = await handler.fetch(normalized, opts)
-    return withNoStore(response, new URL(normalized.url).pathname)
+    return harden(response, new URL(normalized.url).pathname)
   },
 })
